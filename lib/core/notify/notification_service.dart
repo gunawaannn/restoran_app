@@ -1,4 +1,5 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:restoran_app/core/notify/nav.dart';
 
 class NotificationService {
   static final NotificationService _i = NotificationService._();
@@ -7,13 +8,33 @@ class NotificationService {
 
   final _fln = FlutterLocalNotificationsPlugin();
 
+  // ==== NAV HELPER ===========================================================
+  static void _goToDetail(String? payload) {
+    if (payload == null || payload.isEmpty) return;
+    navigatorKey.currentState
+        ?.pushNamed('/restaurant_detail', arguments: payload);
+  }
+
+  // Dipanggil saat user men-tap notif ketika app background/terminated (Android)
+  @pragma('vm:entry-point')
+  static void onBgTap(NotificationResponse r) => _goToDetail(r.payload);
+
+  // ==== INIT ================================================================
   Future<void> init({bool askPermission = true}) async {
     const init = InitializationSettings(
       android: AndroidInitializationSettings('@mipmap/ic_launcher'),
       iOS: DarwinInitializationSettings(),
     );
-    await _fln.initialize(init);
 
+    await _fln.initialize(
+      init,
+      // Tap saat app foreground
+      onDidReceiveNotificationResponse: (r) => _goToDetail(r.payload),
+      // Tap saat app background/terminated (Android)
+      onDidReceiveBackgroundNotificationResponse: onBgTap,
+    );
+
+    // Minta izin notifikasi (Android 13+) & iOS (opsional)
     final android = _fln.resolvePlatformSpecificImplementation<
         AndroidFlutterLocalNotificationsPlugin>();
 
@@ -21,6 +42,7 @@ class NotificationService {
       await android?.requestNotificationsPermission();
     }
 
+    // Channel Android
     const channel = AndroidNotificationChannel(
       'daily_channel',
       'Daily Reminder',
@@ -28,8 +50,15 @@ class NotificationService {
       importance: Importance.high,
     );
     await android?.createNotificationChannel(channel);
+
+    // Jika app diluncurkan karena tap notifikasi (terminated)
+    final launch = await _fln.getNotificationAppLaunchDetails();
+    if (launch?.didNotificationLaunchApp ?? false) {
+      _goToDetail(launch!.notificationResponse?.payload);
+    }
   }
 
+  // ==== SHOW ================================================================
   Future<void> showSimple({
     required int id,
     required String title,

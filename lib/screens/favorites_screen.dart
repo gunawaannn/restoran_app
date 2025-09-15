@@ -34,7 +34,7 @@ class FavoritesScreen extends StatelessWidget {
           item: item,
           onTap: () => Navigator.push(
             context,
-            MaterialPageRoute(builder: (_) => RestaurantDetailScreen(id: f.id)),
+            MaterialPageRoute(builder: (_) => RestaurantDetailScreen(restaurantId: f.id)),
           ),
           isFavorite: true,
           onFavTap: () => context.read<FavoritesProvider>().toggleItem(f),
