@@ -103,7 +103,7 @@ class _SearchScreenState extends State<SearchScreen> {
                           onTap: () => Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (_) => RestaurantDetailScreen(id: it.id),
+                              builder: (_) => RestaurantDetailScreen(restaurantId: it.id),
                             ),
                           ),
                           isFavorite: fav.isFavorite(it.id),

@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:ui';
 import 'package:flutter/widgets.dart';
 import 'package:workmanager/workmanager.dart';
 import 'package:restoran_app/services/restaurant_api.dart';
@@ -11,6 +12,8 @@ const kDailyUniqueName = 'daily_11_work'; // uniqueName
 void callbackDispatcher() {
   Workmanager().executeTask((task, input) async {
     WidgetsFlutterBinding.ensureInitialized();
+    DartPluginRegistrant.ensureInitialized(); // <— penting di background isolate
+
     await NotificationService().init(askPermission: false);
 
     // Ping notif biar kelihatan callback masuk
@@ -30,7 +33,7 @@ void callbackDispatcher() {
             id: 2200,
             title: 'Rekomendasi siang ini',
             body: '${r.name} • ${r.city} • ⭐ ${r.rating}',
-            payload: r.id,
+            payload: r.id, // ← akan dipakai untuk buka detail
           );
         }
       } catch (_) {

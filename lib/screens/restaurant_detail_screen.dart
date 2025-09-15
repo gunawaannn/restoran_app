@@ -9,13 +9,13 @@ import 'package:restoran_app/widgets/expandable_text.dart';
 import 'package:restoran_app/providers/favorites_provider.dart' as favprov;
 
 class RestaurantDetailScreen extends StatelessWidget {
-  final String id;
-  const RestaurantDetailScreen({super.key, required this.id});
+  final String restaurantId;
+  const RestaurantDetailScreen({super.key, required this.restaurantId});
 
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (_) => RestaurantDetailProvider()..load(id),
+      create: (_) => RestaurantDetailProvider()..load(restaurantId),
       child: Builder(builder: (context) {
         final st = context.watch<RestaurantDetailProvider>().state;
 
@@ -29,7 +29,7 @@ class RestaurantDetailScreen extends StatelessWidget {
             appBar: AppBar(),
             body: ErrorView(
               message: friendlyError(st.message),
-              onRetry: () => context.read<RestaurantDetailProvider>().load(id),
+              onRetry: () => context.read<RestaurantDetailProvider>().load(restaurantId),
               icon: Icons.wifi_off,
             ),
           );
